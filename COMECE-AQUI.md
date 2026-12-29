@@ -8,6 +8,15 @@ Existem dois jeitos de ligar:
 - **Caixa pronta (Docker):** não usamos aqui, porque ainda não enxerga o OpenCode.
 - **Jeito direto (o nosso):** você abre a pasta do projeto e manda ligar. É esse que usamos.
 
+## Antes de começar (1 vez) — sem precisar de administrador
+Se o instalador do Node.js pedir senha de administrador, use o jeito portátil (não instala nada no Windows):
+1. Baixe o arquivo **node-v26.15.1-win-x64.zip** em: https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip
+2. Na pasta do projeto, clique com o botão direito no zip e escolha **Extrair Tudo** (deixe a pasta `node-v26.15.1-win-x64` dentro de `habblaud`).
+3. Dê **dois cliques em PREPARAR.cmd** — ele prepara o escritório e o OpenCode sozinho.
+4. Depois, toda vez que quiser abrir, dê **dois cliques em LIGAR.cmd** e abra **http://localhost:4747**.
+
+Se você já tem o Node.js instalado e o comando `npm` funciona, pode pular para a seção "Ligando (toda vez)" abaixo.
+
 ## Antes de começar (1 vez)
 1. Tenha o **Node.js 22.12 ou mais novo** instalado (nodejs.org).
 2. Tenha o **OpenCode** instalado (`opencode.ai`).
