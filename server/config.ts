@@ -22,7 +22,7 @@ export interface ServerConfig {
   home: string;
   /** Config dirs do Claude Code observados (um por conta). */
   claudeDirs: string[];
-  /** Observa sessões do Claude Code; HABBLAUD_CLAUDE=0 desliga (modo só OpenCode). */
+  /** Observa sessoes do Claude Code; HABBLAUD_CLAUDE=0 desliga (modo so OpenCode). */
   claude: boolean;
   /** Onde o Habblaud guarda o próprio estado (nomes persistidos). */
   dataDir: string;
