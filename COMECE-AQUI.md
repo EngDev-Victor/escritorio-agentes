@@ -40,3 +40,8 @@ Acesse **http://localhost:4747/api/health** — deve mostrar `opencode` na lista
 
 ## Depois (quando fizermos a nossa versão)
 Esta pasta é sua: dá para mudar cores, personagens, nome e o visual inteiro, e no final transformar em um programa do Windows com ícone próprio. O crédito original do Habblaud fica no `LICENSE` (MIT).
+
+## Se a tela estiver vazia
+- Confira se o Terminal 1 (`opencode serve --port 4096`) continua aberto.
+- Confira se o Terminal 2 mostra "Fonte: OpenCode em http://127.0.0.1:4096".
+- Abra uma sessao normal do OpenCode: a pessoa aparece e senta na sala.
