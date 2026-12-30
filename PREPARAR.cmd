@@ -7,11 +7,11 @@ echo [1/2] Preparando o escritorio...
 call npm install
 if errorlevel 1 goto :fail
 echo.
-echo [2/2] Preparando o OpenCode (sem precisar de administrador)...
-call npm install -g opencode-ai
+echo [2/2] Preparando o OpenCode (versao 2, sem administrador)...
+call npm install -g @opencode/cli
 if errorlevel 1 goto :fail
 echo.
-echo TUDO PRONTO! Agora d^! dois cliques em LIGAR.cmd
+echo TUDO PRONTO! Agora e so dar dois cliques em LIGAR.cmd
 pause
 exit /b 0
 :fail
