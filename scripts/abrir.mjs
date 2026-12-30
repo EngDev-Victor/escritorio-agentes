@@ -2,16 +2,17 @@
 // Escritório Victor — um clique só.
 // Liga o OpenCode, lê a senha que ele mostra, liga o escritório e abre o navegador.
 import { spawn, spawnSync } from 'node:child_process';
+import net from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-// Leva os 15 cargos ao OpenCode global, para funcionarem em qualquer pasta de projeto.
-spawnSync(process.execPath, [join(root, 'scripts', 'instalar-time.mjs')], { cwd: root, stdio: 'inherit' });
 const port = process.env.HABBLAUD_OPENCODE_PORT || '4096';
 const opencodeUrl = process.env.HABBLAUD_OPENCODE_URL || `http://127.0.0.1:${port}`;
 const officeUrl = 'http://localhost:4747';
+
+// Leva os 15 cargos ao OpenCode global, para funcionarem em qualquer pasta de projeto.
+spawnSync(process.execPath, [join(root, 'scripts', 'instalar-time.mjs')], { cwd: root, stdio: 'inherit' });
 
 let office = null;
 let shuttingDown = false;
@@ -25,7 +26,40 @@ function stopAll(code = 0) {
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => stopAll(0));
 
+function portInUse() {
+  return new Promise((ok) => {
+    const s = net.connect({ host: '127.0.0.1', port: Number(port) });
+    s.once('connect', () => { s.destroy(); ok(true); });
+    s.once('error', () => ok(false));
+  });
+}
+
+/** Se ficou um OpenCode de outra sessão na porta, encerra só ele para evitar "port in use". */
+function freePort() {
+  if (process.platform !== 'win32') {
+    spawnSync('sh', ['-c', `lsof -ti tcp:${port} | xargs -r kill`], { stdio: 'ignore' });
+    return;
+  }
+  const out = spawnSync('netstat', ['-ano', '-p', 'tcp'], { encoding: 'utf8' });
+  const pids = new Set();
+  for (const line of (out.stdout || '').split('\n')) {
+    if (!/LISTENING/i.test(line)) continue;
+    if (!line.includes(':' + port + ' ')) continue;
+    const m = line.trim().match(/(\d+)\s*$/);
+    if (m && Number(m[1]) !== process.pid) pids.add(m[1]);
+  }
+  for (const pid of pids) {
+    console.log(`Liberando a porta ${port} (processo ${pid})...`);
+    spawnSync('taskkill', ['/PID', pid, '/F'], { stdio: 'ignore' });
+  }
+}
+
 console.log('Escritório Victor: ligando o OpenCode...');
+if (await portInUse()) {
+  console.log('A porta ' + port + ' já está em uso (OpenCode de outra aba). Liberando...');
+  freePort();
+  await new Promise((r) => setTimeout(r, 600));
+}
 const ocCmd = process.platform === 'win32' ? 'opencode.cmd' : 'opencode';
 const oc = spawn(ocCmd, ['serve', '--port', port], {
   cwd: root,
