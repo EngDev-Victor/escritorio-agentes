@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check scripts/start-opencode.mjs
+      - run: node --check scripts/instalar-time.mjs
+      - run: node scripts/instalar-time.mjs
       - name: Start office with OpenCode as the only source
         env:
           HABBLAUD_CLAUDE: '0'
