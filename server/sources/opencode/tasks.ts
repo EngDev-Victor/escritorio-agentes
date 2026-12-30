@@ -80,7 +80,7 @@ export function createOpenCodeTasks(opts: { url: string; password?: string; dail
           return { ok: false, status: 502, error: 'O OpenCode não devolveu o id da sessão.' };
         }
         const sent = await post(`/api/session/${encodeURIComponent(sessionId)}/prompt`, {
-          prompt: { text },
+          text,
           delivery: 'steer',
         });
         await sent.body?.cancel().catch(() => undefined);
