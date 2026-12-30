@@ -8,7 +8,6 @@ if not defined NODEDIR call :find "%USERPROFILE%\Documents\"
 if not defined NODEDIR call :find "%LOCALAPPDATA%\"
 if defined NODEDIR (
   set "PATH=%NODEDIR%;%PATH%"
-  echo Node portatil: %NODEDIR%
   exit /b 0
 )
 echo Node portatil nao encontrado.
@@ -19,5 +18,8 @@ pause
 exit /b 1
 
 :find
-for /d %%D in ("%~1node-v*-win-x64") do if exist "%%~fD\node.exe" set "NODEDIR=%%~fD"
+for /d %%D in ("%~1node-v*-win-x64") do (
+  if exist "%%~fD\node.exe" set "NODEDIR=%%~fD"
+  for /d %%S in ("%%~fD\node-v*-win-x64") do if exist "%%~fS\node.exe" set "NODEDIR=%%~fS"
+)
 exit /b 0
