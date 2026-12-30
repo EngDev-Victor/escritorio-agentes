@@ -26,6 +26,7 @@ import { AUDIO_BODY_MAX, type DictationService } from '../dictation/dictation';
 import type { DeliveryIndex } from '../deliveries/deliveries';
 import type { FileFetcher } from '../deliveries/fetcher';
 import { HOST_WAIT_MS } from '../host-wait';
+import type { OpenCodeTasks } from '../sources/opencode/tasks';
 
 export interface ApiDeps {
   office: Office;
@@ -82,6 +83,8 @@ export interface ApiDeps {
   codexHookKey?: Buffer;
   /** Novo agente pelo escritório (/api/spawn e, para o auxiliar do host, /api/host/spawn/*; server/spawn/spawn.ts). */
   spawn?: SpawnService;
+  /** Manda tarefas ao OpenCode pelo escritório (POST /api/tarefa). */
+  opencodeTasks?: OpenCodeTasks;
   /** Pastas sugeridas no "Novo agente" (GET /api/spawn/folders; spawn/folders.ts): projetos recentes. */
   spawnFolders?: () => Promise<SpawnFolder[]>;
   /** Anexos do "Novo agente" (POST /api/spawn/attachments; spawn/attachments.ts). */
@@ -435,6 +438,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           messages: !!deps.messages && trusted(req, 'messages'),
           terminal: !!terminals && trusted(req, 'terminal'),
           spawn: !!deps.spawn && trusted(req, 'spawn'),
+          opencodeTasks: !!deps.opencodeTasks && trusted(req, 'spawn'),
           world: !!deps.world && !!deps.terminal && !remote && isLoopbackHost(req.headers.host),
         };
         sendJson(res, 200, access);
@@ -536,6 +540,21 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
         sendJson(res, 403, { error: denied(req, tr('eventos de agentes externos só são aceitos pelo próprio computador (http://localhost ou http://127.0.0.1)')) });
       } else handleExternalEvent(req, res, deps.externalLive).catch((err) => fail(res, err));
+      return true;
+    }
+    if (path === '/api/tarefa') {
+      // Manda uma tarefa ao OpenCode na pasta escolhida; só o próprio computador pode agir.
+      if (method !== 'POST') methodNotAllowed(res, 'POST');
+      else if (!deps.opencodeTasks) sendJson(res, 403, { error: 'tarefas pelo escritório desligadas' });
+      else if (!trusted(req, 'spawn')) sendJson(res, 403, { error: denied(req, 'tarefas só podem ser enviadas pelo próprio computador (http://localhost)') });
+      else
+        readJson(req)
+          .then((body) => deps.opencodeTasks!.submit(body as { folder?: unknown; text?: unknown }))
+          .then((r) => {
+            if (r.ok) sendJson(res, 201, { sessionId: r.sessionId });
+            else sendJson(res, r.status, { error: r.error });
+          })
+          .catch((err) => fail(res, err));
       return true;
     }
     if (path === '/api/spawn' || path.startsWith('/api/spawn/')) {
