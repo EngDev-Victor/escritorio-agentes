@@ -549,7 +549,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       else if (!trusted(req, 'spawn')) sendJson(res, 403, { error: denied(req, 'tarefas só podem ser enviadas pelo próprio computador (http://localhost)') });
       else
         readJson(req)
-          .then((body) => deps.opencodeTasks!.submit(body as { folder?: unknown; text?: unknown }))
+          .then((body) => deps.opencodeTasks!.submit(body as { folder?: unknown; text?: unknown; employeeId?: unknown }))
           .then((r) => {
             if (r.ok) sendJson(res, 201, { sessionId: r.sessionId });
             else sendJson(res, r.status, { error: r.error });
