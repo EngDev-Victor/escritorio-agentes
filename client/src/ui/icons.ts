@@ -359,14 +359,14 @@ export const FALLBACK_MARK = pixelIcon(
  * c = "Hab" (creme), t = "blaud" (âmbar), s = sombra de 1 px.
  */
 export const WORDMARK_ROWS = [
-  'c...c.......c.....t.....tt..................t',
-  'c...c.......c.....t.....st..................t',
-  'c...c..ccc..cccc..tttt...t...ttt..t...t..tttt',
-  'ccccc..sssc.csssc.tssst..t...ssst.t...t.tssst',
-  'csssc..cccc.c...c.t...t..t...tttt.t...t.t...t',
-  'c...c.csssc.c...c.t...t..t..tssst.t...t.t...t',
-  'c...c.scccc.ccccs.tttts.ttt.stttt.stttt.stttt',
-  's...s..ssss.ssss..ssss..sss..ssss..ssss..ssss',
+  '..c....ccc...cccc.ccccc.c...c.ccccc.ccccc..cccc',
+  '.ccc..c...c.c.....c.....cc..c...c...c.....c....',
+  'ccccc.c...c.c.....c.....c.c.c...c...c.....c....',
+  'c.t.c.ccccc.c.ccc.cccc..c..cc...c...cccc...ccc.',
+  'c.t.c.c...c.c...c.c.....c...c...c...c.........c',
+  'ccccc.c...c.c...c.c.....c...c...c...c.........c',
+  'c...c.c...c..cccc.ccccc.c...c...c...ccccc.cccc.',
+  's...s.s...s..ssss.sssss.s...s...s...sssss.ssss.',
 ] as const;
 
 export const WORDMARK = pixelIcon(
