@@ -48,6 +48,7 @@ import { CodexSource } from './sources/codex/source';
 import { discoverGrokDirs } from './sources/grok/accounts';
 import { GrokSource } from './sources/grok/source';
 import { OpenCodeSource } from './sources/opencode/source';
+import { createOpenCodeTasks } from './sources/opencode/tasks';
 import { ExternalSource } from './sources/external/source';
 import { createBuildReader, readBuildInfo } from './build';
 import { UpdateChecker } from './updates/checker';
@@ -168,6 +169,7 @@ const grok = grokDirs.length ? new GrokSource({ accounts, office, dirs: grokDirs
 if (grok) agents.add(grok);
 // Fonte do OpenCode (sources/opencode/): desligada por padrão; liga com HABBLAUD_OPENCODE_URL (ver config.ts).
 const opencode = config.opencode ? new OpenCodeSource({ accounts, office, config: config.opencode }) : undefined;
+const opencodeTasks = config.opencode ? createOpenCodeTasks(config.opencode) : undefined;
 if (opencode) agents.add(opencode);
 // Eventos dos hooks do Codex (POST /api/codex/events, mod/habblaud-codex/hook.mjs): vão para a fonte do Codex ao vivo
 // (CodexLive); sem ela (nenhuma pasta do Codex ou HABBLAUD_CODEX=0) a rota responde {ok: false}.
@@ -488,6 +490,7 @@ const api = createApiHandler({
   messages: messages ? createMessageRoutes(messages, deliveryFiles ? (root) => deliveryFiles.list(root) : undefined, messageFiles) : undefined,
   pty: ptys ? createPtyRoutes(ptys) : undefined,
   spawn,
+  opencodeTasks,
   attachments,
   dictation,
   deliveries,
