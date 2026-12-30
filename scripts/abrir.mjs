@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// Escritório Victor — um clique só.
+// Liga o OpenCode, lê a senha que ele mostra, liga o escritório e abre o navegador.
+import { spawn } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const port = process.env.HABBLAUD_OPENCODE_PORT || '4096';
+const opencodeUrl = process.env.HABBLAUD_OPENCODE_URL || `http://127.0.0.1:${port}`;
+const officeUrl = 'http://localhost:4747';
+
+let office = null;
+let shuttingDown = false;
+let officeStarted = false;
+
+function stopAll(code = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  if (office && !office.killed) office.kill();
+  process.exit(code);
+}
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => stopAll(0));
+
+console.log('Escritório Victor: ligando o OpenCode...');
+const ocCmd = process.platform === 'win32' ? 'opencode.cmd' : 'opencode';
+const oc = spawn(ocCmd, ['serve', '--port', port], {
+  cwd: root,
+  stdio: ['ignore', 'pipe', 'pipe'],
+  shell: process.platform === 'win32',
+});
+
+let buffer = '';
+let fallback = null;
+function onOutput(chunk) {
+  const text = chunk.toString();
+  process.stdout.write(text);
+  buffer = (buffer + text).slice(-1000);
+  const m = buffer.match(/server password\s+(\S+)/i);
+  if (m) startOffice(m[1]);
+}
+oc.stdout.on('data', onOutput);
+oc.stderr.on('data', onOutput);
+oc.on('exit', (code) => {
+  if (shuttingDown) return;
+  console.log('\nO OpenCode parou. Fechando o escritório...');
+  stopAll(code ?? 0);
+});
+
+function startOffice(password) {
+  if (officeStarted) return;
+  officeStarted = true;
+  if (fallback) clearTimeout(fallback);
+  console.log('Senha recebida automaticamente. Ligando o escritório...');
+  const env = {
+    ...process.env,
+    HABBLAUD_OPENCODE_URL: opencodeUrl,
+    HABBLAUD_OPENCODE_PASSWORD: password || process.env.HABBLAUD_OPENCODE_PASSWORD || '',
+    HABBLAUD_CLAUDE: '0',
+    HABBLAUD_CODEX: '0',
+    HABBLAUD_GROK: '0',
+    HABBLAUD_EXTERNAL: '0',
+  };
+  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  office = spawn(npmCmd, ['run', 'dev'], {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  office.on('exit', (code) => stopAll(code ?? 0));
+  openBrowserWhenReady();
+}
+
+// Se o OpenCode não mostrar senha (ex.: senha já definida), segue mesmo assim.
+fallback = setTimeout(() => startOffice(''), 4000);
+
+async function openBrowserWhenReady() {
+  for (let i = 0; i < 60 && !shuttingDown; i++) {
+    try {
+      const r = await fetch(officeUrl + '/api/health');
+      if (r.ok) {
+        console.log('Escritório pronto: ' + officeUrl);
+        if (process.platform === 'win32') {
+          spawn('cmd.exe', ['/c', 'start', '', officeUrl], { stdio: 'ignore', shell: false });
+        }
+        return;
+      }
+    } catch { /* ainda subindo */ }
+    await new Promise(r => setTimeout(r, 500));
+  }
+}
