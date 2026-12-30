@@ -25,7 +25,7 @@ describe('createOpenCodeTasks', () => {
         location: { directory: 'C:\\projeto' }, agent: 'lucas-telas', title: 'Lucas · Programador de Telas',
       });
       expect((calls[0].init.headers as Record<string, string>).Authorization).toBe('Basic ' + Buffer.from('opencode:segredo').toString('base64'));
-      expect(JSON.parse(String(calls[1].init.body))).toEqual({ prompt: { text: 'Fazer teste' }, delivery: 'steer' });
+      expect(JSON.parse(String(calls[1].init.body))).toEqual({ text: 'Fazer teste', delivery: 'steer' });
     } finally {
       vi.unstubAllGlobals();
     }
