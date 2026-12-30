@@ -1,5 +1,6 @@
-// Pedir tarefa ao OpenCode pelo próprio escritório (POST /api/tarefa).
-// A sessão nova aparece na sala da pasta escolhida e começa a trabalhar no pedido.
+// Mandar tarefa a um funcionário do time pelo próprio escritório (POST /api/tarefa).
+// Cada funcionário tem prompt e permissões próprios em opencode.json; a fonte é só o OpenCode.
+import { EQUIPE, DEPARTAMENTOS } from '../../../shared/equipe';
 import type { UiContext } from './context';
 import { h, iconButton, setText } from './dom';
 import { ICONS } from './icons';
@@ -13,6 +14,8 @@ export class TarefaPanel {
   private busy = false;
   private folders: string[] = [];
   private readonly list: HTMLElement;
+  private readonly employee: HTMLSelectElement;
+  private readonly roleHint: HTMLElement;
   private readonly pathInput: HTMLInputElement;
   private readonly prompt: HTMLTextAreaElement;
   private readonly submitBtn: HTMLButtonElement;
@@ -20,6 +23,19 @@ export class TarefaPanel {
 
   constructor(private readonly ctx: UiContext) {
     this.list = h('div', { class: 'ui-spawn__folders', role: 'radiogroup', attrs: { 'aria-label': 'Projetos' } });
+    this.employee = h('select', {
+      class: 'ui-rename__input ui-tarefa__employee',
+      attrs: { id: 'ui-tarefa-employee', 'aria-label': 'Funcionário' },
+    });
+    for (const sala of DEPARTAMENTOS) {
+      const group = h('optgroup', { attrs: { label: sala } });
+      for (const f of EQUIPE.filter((x) => x.sala === sala)) {
+        group.append(h('option', { attrs: { value: f.id }, text: `${f.nome} — ${f.cargo}` }));
+      }
+      this.employee.append(group);
+    }
+    this.employee.addEventListener('change', () => this.renderRole());
+    this.roleHint = h('p', { class: 'ui-rename__hint ui-tarefa__role', attrs: { role: 'status', 'aria-live': 'polite' } });
     this.pathInput = h('input', {
       class: 'ui-rename__input ui-spawn__path',
       type: 'text',
@@ -27,30 +43,33 @@ export class TarefaPanel {
     });
     this.prompt = h('textarea', {
       class: 'ui-rename__input ui-spawn__prompt',
-      attrs: { id: 'ui-tarefa-prompt', rows: 5, maxlength: TEXT_MAX, placeholder: 'O que o agente deve fazer?' },
+      attrs: { id: 'ui-tarefa-prompt', rows: 5, maxlength: TEXT_MAX, placeholder: 'O que esse funcionário deve fazer?' },
     });
-    this.submitBtn = h('button', { class: 'ui-btn ui-perm__btn ui-perm__btn--allow ui-spawn__go', type: 'button', on: { click: () => void this.submit() } }, 'Enviar tarefa');
+    this.submitBtn = h('button', { class: 'ui-btn ui-perm__btn ui-perm__btn--allow ui-spawn__go', type: 'button', on: { click: () => void this.submit() } }, 'Enviar para o funcionário');
     this.status = h('p', { class: 'ui-rename__hint ui-spawn__status', attrs: { role: 'status', 'aria-live': 'polite' } });
     const close = iconButton(ICONS.close, 'Fechar', () => this.hide(), 'ui-icon-btn--sm');
     this.el = h(
       'div',
-      { class: 'ui-popover ui-spawn', role: 'dialog', tabIndex: -1, attrs: { 'aria-label': 'Pedir tarefa', id: 'ui-tarefa', popover: 'auto' } },
-      h('div', { class: 'ui-popover__head' }, h('h2', { text: 'Pedir tarefa ao time' }), close),
+      { class: 'ui-popover ui-spawn', role: 'dialog', tabIndex: -1, attrs: { 'aria-label': 'Mandar para o time', id: 'ui-tarefa', popover: 'auto' } },
+      h('div', { class: 'ui-popover__head' }, h('h2', { text: 'Mandar para o time' }), close),
       h(
         'div',
         { class: 'ui-set-group ui-spawn__body' },
+        h('label', { class: 'ui-spawn__label', attrs: { for: 'ui-tarefa-employee' }, text: 'Funcionário' }),
+        this.employee,
+        this.roleHint,
         h('p', { class: 'ui-spawn__label', text: 'Projeto' }),
         this.list,
         this.pathInput,
         h('label', { class: 'ui-spawn__label', attrs: { for: 'ui-tarefa-prompt' }, text: 'Pedido' }),
         this.prompt,
-        h('p', { class: 'ui-rename__hint', text: 'Uma pessoa do time entra na sala da pasta escolhida e começa o pedido no OpenCode.' }),
+        h('p', { class: 'ui-rename__hint', text: 'A pessoa escolhida entra na sala da pasta e começa o pedido no OpenCode, com o prompt do cargo dela.' }),
         this.submitBtn,
         this.status,
       ),
     );
     this.el.addEventListener('toggle', () => this.anchor?.setAttribute('aria-expanded', String(this.isOpen)));
-    for (const field of [this.pathInput, this.prompt] as HTMLElement[]) {
+    for (const field of [this.employee, this.pathInput, this.prompt] as HTMLElement[]) {
       field.addEventListener('keydown', (e: KeyboardEvent) => {
         e.stopPropagation();
         if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -75,19 +94,25 @@ export class TarefaPanel {
     if (this.isOpen) return this.hide();
     this.folders = spawnFolders(this.ctx.store.snapshot);
     this.renderFolders();
+    this.renderRole();
     const r = anchor.getBoundingClientRect();
     this.el.style.top = `${Math.round(r.bottom + 8)}px`;
     this.el.style.right = `${Math.max(8, Math.round(innerWidth - r.right - 4))}px`;
     if (typeof this.el.showPopover === 'function') this.el.showPopover();
     else this.el.classList.add('is-open');
     anchor.setAttribute('aria-expanded', 'true');
-    if (!matchMedia('(pointer: coarse)').matches) this.prompt.focus();
+    if (!matchMedia('(pointer: coarse)').matches) this.employee.focus();
   }
 
   hide(): void {
     if (typeof this.el.hidePopover === 'function' && this.isOpen) this.el.hidePopover();
     else this.el.classList.remove('is-open');
     this.anchor?.setAttribute('aria-expanded', 'false');
+  }
+
+  private renderRole(): void {
+    const f = EQUIPE.find((x) => x.id === this.employee.value);
+    setText(this.roleHint, f ? `${f.nome} (${f.cargo}, ${f.sala}): ${f.descricao}` : '');
   }
 
   private renderFolders(): void {
@@ -113,6 +138,8 @@ export class TarefaPanel {
       return;
     }
     const folder = this.pathInput.value.trim();
+    const employeeId = this.employee.value;
+    const who = EQUIPE.find((f) => f.id === employeeId);
     this.busy = true;
     this.submitBtn.disabled = true;
     setText(this.status, 'Enviando...');
@@ -121,13 +148,13 @@ export class TarefaPanel {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ folder, text }),
+        body: JSON.stringify({ folder, text, employeeId }),
       });
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(body.error || 'Não foi possível enviar.');
       this.prompt.value = '';
       this.hide();
-      this.ctx.announce('Tarefa enviada ao time.');
+      this.ctx.announce(`Tarefa enviada a ${who ? who.nome : 'um funcionário do time'}.`);
     } catch (err) {
       setText(this.status, err instanceof Error ? err.message : 'Não foi possível enviar.');
     } finally {
