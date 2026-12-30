@@ -39,8 +39,8 @@ const RECENT_LIMIT = 100;
 /** Profundidade máxima ao resolver pais (sessão sob sessão sob sessão...). */
 const MAX_DEPTH = 4;
 
-const MAIN_ROLE = tr('Pessoa do time (OpenCode)');
-const SUB_ROLE = tr('Ajudante do time (OpenCode)');
+const MAIN_ROLE = tr('Agente principal (OpenCode)');
+const SUB_ROLE = tr('Subagente (OpenCode)');
 
 /** Tempos da fonte (os padrões são os de produção; os testes encurtam). */
 export interface OpenCodeTiming {

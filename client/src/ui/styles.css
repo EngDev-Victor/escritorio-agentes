@@ -12230,34 +12230,3 @@ html.is-replay #world {
 .ui-root[data-visual-mode='light'] .ui-away__code {
   color: var(--ui-text-info);
 }
-
-
-/* Identidade Escritório de Agentes: azul-noite com verde-água. */
-.ui-root {
-  --ui-bg: rgba(12, 20, 30, 0.86);
-  --ui-bg-solid: rgba(14, 24, 35, 0.97);
-  --wordmark-shadow: rgba(4, 10, 16, 0.65);
-  --wordmark-hab: #e6fbf6;
-  --wordmark-blaud: #4ee0c1;
-  --ui-accent: #4ee0c1;
-  --ui-accent-soft: rgba(78, 224, 193, 0.13);
-}
-.ui-root[data-visual-mode='light'] {
-  --ui-bg: rgba(246, 252, 250, 0.95);
-  --ui-bg-solid: rgba(255, 255, 255, 0.99);
-  --wordmark-shadow: rgba(255, 255, 255, 0.92);
-  --wordmark-hab: #14333b;
-  --wordmark-blaud: #0f766e;
-  --ui-accent: #0f766e;
-  --ui-accent-soft: rgba(15, 118, 110, 0.12);
-}
-
-/* Seletor de funcionario no painel "Mandar para o time". */
-.ui-tarefa__employee {
-  margin-top: 4px;
-  cursor: pointer;
-}
-
-.ui-tarefa__role {
-  margin: 6px 0 0;
-}
