@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Escritório Victor — um clique só.
 // Liga o OpenCode, lê a senha que ele mostra, liga o escritório e abre o navegador.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Leva os 15 cargos ao OpenCode global, para funcionarem em qualquer pasta de projeto.
+spawnSync(process.execPath, [join(root, 'scripts', 'instalar-time.mjs')], { cwd: root, stdio: 'inherit' });
 const port = process.env.HABBLAUD_OPENCODE_PORT || '4096';
 const opencodeUrl = process.env.HABBLAUD_OPENCODE_URL || `http://127.0.0.1:${port}`;
 const officeUrl = 'http://localhost:4747';
