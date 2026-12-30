@@ -35,7 +35,7 @@ export class TarefaPanel {
     this.el = h(
       'div',
       { class: 'ui-popover ui-spawn', role: 'dialog', tabIndex: -1, attrs: { 'aria-label': 'Pedir tarefa', id: 'ui-tarefa', popover: 'auto' } },
-      h('div', { class: 'ui-popover__head' }, h('h2', { text: 'Pedir tarefa ao OpenCode' }), close),
+      h('div', { class: 'ui-popover__head' }, h('h2', { text: 'Pedir tarefa ao time' }), close),
       h(
         'div',
         { class: 'ui-set-group ui-spawn__body' },
@@ -44,7 +44,7 @@ export class TarefaPanel {
         this.pathInput,
         h('label', { class: 'ui-spawn__label', attrs: { for: 'ui-tarefa-prompt' }, text: 'Pedido' }),
         this.prompt,
-        h('p', { class: 'ui-rename__hint', text: 'Uma pessoa nova aparece na sala da pasta escolhida e começa a trabalhar no pedido.' }),
+        h('p', { class: 'ui-rename__hint', text: 'Uma pessoa do time entra na sala da pasta escolhida e começa o pedido no OpenCode.' }),
         this.submitBtn,
         this.status,
       ),
@@ -127,7 +127,7 @@ export class TarefaPanel {
       if (!res.ok) throw new Error(body.error || 'Não foi possível enviar.');
       this.prompt.value = '';
       this.hide();
-      this.ctx.announce('Tarefa enviada ao OpenCode.');
+      this.ctx.announce('Tarefa enviada ao time.');
     } catch (err) {
       setText(this.status, err instanceof Error ? err.message : 'Não foi possível enviar.');
     } finally {
