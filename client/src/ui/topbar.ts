@@ -123,7 +123,7 @@ export class TopBar implements UiComponent {
     this.spawnBtn.hidden = true;
     this.tarefaPanel = new TarefaPanel(ctx);
     ctx.root.append(this.tarefaPanel.el);
-    this.tarefaBtn = iconButton(ICONS.task, 'Pedir tarefa ao time: abre uma sessão do OpenCode na pasta escolhida', () => this.tarefaPanel.toggle(this.tarefaBtn), 'ui-btn-spawn');
+    this.tarefaBtn = iconButton(ICONS.task, 'Mandar para o time: escolhe o funcionário, a pasta e envia o pedido no OpenCode', () => this.tarefaPanel.toggle(this.tarefaBtn), 'ui-btn-spawn');
     this.tarefaBtn.setAttribute('aria-haspopup', 'dialog');
     this.tarefaBtn.hidden = true;
     this.version = new VersionChip(ctx, this.settingsBtn);
